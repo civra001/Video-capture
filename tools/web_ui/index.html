@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EchoTik Video Packager</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">E</div>
+      <div>
+        <h1>EchoTik Video Packager</h1>
+        <p>Local batch tool</p>
+      </div>
+    </div>
+    <nav>
+      <button class="nav-item active" data-step="import">Import</button>
+      <button class="nav-item" data-step="map">Map</button>
+      <button class="nav-item" data-step="download">Download</button>
+      <button class="nav-item" data-step="review">Review</button>
+      <button class="nav-item" data-step="package">Package</button>
+    </nav>
+    <div class="sidebar-footer">
+      <button id="openOutputSide">Open output</button>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <header class="topbar">
+      <div>
+        <h2 id="pageTitle">Data Ingestion</h2>
+        <p id="pageSubtitle">Import target .xlsx or .csv files.</p>
+      </div>
+      <div class="status"><span></span><strong id="batchStatus">Idle</strong></div>
+    </header>
+
+    <section id="import" class="screen active">
+      <form id="previewForm" class="dropzone">
+        <div class="drop-icon">▦</div>
+        <h3>Choose EchoTik File</h3>
+        <p>Supported formats: .xlsx, .csv. The file is copied into this local package workspace.</p>
+        <input id="fileInput" name="file" type="file" accept=".xlsx,.csv">
+        <div class="path-row">
+          <input id="manualPath" name="path" placeholder="Optional local file path">
+          <button type="submit">Import table</button>
+        </div>
+      </form>
+      <div class="notice">EchoTik files with a title row before the real header are detected and normalized by the existing pipeline.</div>
+      <div class="split">
+        <div class="panel">
+          <h3>File Metadata</h3>
+          <dl id="fileMeta">
+            <dt>Filename</dt><dd>-</dd>
+            <dt>Total rows</dt><dd>-</dd>
+            <dt>Selected URL column</dt><dd>-</dd>
+          </dl>
+        </div>
+        <div class="panel wide">
+          <h3>Data Preview (top 10 rows)</h3>
+          <div class="table-wrap"><table id="previewTable"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="map" class="screen">
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Field Mapping</h3>
+          <button id="confirmMapping">Confirm mapping</button>
+        </div>
+        <div class="mapping-row">
+          <label>Video URL column</label>
+          <select id="linkColumn"></select>
+        </div>
+        <div class="summary-grid">
+          <div><span>Valid URLs</span><strong id="validUrls">0</strong></div>
+          <div><span>Empty rows</span><strong id="emptyRows">0</strong></div>
+          <div><span>Duplicate URLs</span><strong id="duplicateUrls">0</strong></div>
+          <div><span>Unsupported rows</span><strong id="unsupportedRows">0</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download" class="screen">
+      <div class="panel">
+        <h3>Output Configuration</h3>
+        <div class="form-grid">
+          <label>Output folder<input id="outputDir"></label>
+          <label>Workers<input id="workers" type="number" value="4" min="1" max="8"></label>
+          <label>Limit<input id="limit" type="number" min="1" placeholder="optional"></label>
+          <label>Min play count<input id="minPlayCount" type="number" value="0" min="0"></label>
+        </div>
+        <div class="toggles">
+          <label><input id="flatVideos" type="checkbox" checked> Put all downloaded videos in one videos folder</label>
+          <label><input id="retryFailed" type="checkbox"> Retry failed only</label>
+          <label><input id="dryRun" type="checkbox"> Dry run</label>
+          <label><input id="buildPackage" type="checkbox" checked> Build success_videos package after download</label>
+        </div>
+        <div class="actions">
+          <button id="startJob" class="primary">Start download</button>
+          <button id="openOutput">Open output</button>
+        </div>
+      </div>
+      <div class="panel log-panel">
+        <h3>Event Log</h3>
+        <pre id="logBox"></pre>
+      </div>
+    </section>
+
+    <section id="review" class="screen">
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Batch Results Summary</h3>
+          <button data-jump="package">Proceed to package</button>
+        </div>
+        <p>Only successful downloads are included in the final package.</p>
+        <div class="cards">
+          <div><span>Success</span><strong id="successCount">0</strong></div>
+          <div><span>Failed</span><strong id="failedCount">0</strong></div>
+          <div><span>Skipped</span><strong id="skippedCount">0</strong></div>
+        </div>
+        <div class="paths" id="resultPaths"></div>
+      </div>
+    </section>
+
+    <section id="package" class="screen">
+      <div class="panel">
+        <h3>Package Success Videos</h3>
+        <div class="notice strong">Final package excludes all failed, skipped, unavailable, and audio-only items.</div>
+        <div class="package-tree">
+          <strong>success_videos/</strong>
+          <span>videos/</span>
+          <span>success_video_manifest.csv</span>
+          <span>success_video_manifest.xlsx</span>
+          <span>success_video_manifest.json</span>
+        </div>
+        <button id="openPackage" class="primary">Open success_videos folder</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
